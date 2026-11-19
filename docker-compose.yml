@@ -1,0 +1,4 @@
+# docker-compose.yml
+# Orquestra: nginx (borda) + api (2 réplicas) + redis (interno) + monitoring
+# TODO: definir redes frontend-net e backend-net
+services: {}
