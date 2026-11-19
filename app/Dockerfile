@@ -1,3 +1,14 @@
 # Dockerfile da API backend
-# TODO: FROM node:20-alpine (ou python:3.12-slim)
-# TODO: instalar dependências, expor 3000, CMD ["node", "server.js"]
+
+FROM node:20-alpine
+
+WORKDIR /usr/src/app
+
+COPY package*.json ./
+RUN npm install --omit=dev
+
+COPY server.js ./
+
+EXPOSE 3000
+
+CMD ["npm", "start"]
