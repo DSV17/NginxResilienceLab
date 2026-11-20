@@ -1,4 +1,9 @@
 # prometheus.yml - scrape configs
-# TODO: job para nginx-prometheus-exporter
+
 global:
   scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'nginx'
+    static_configs:
+      - targets: ['nginx-exporter:9113']
