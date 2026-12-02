@@ -10,7 +10,7 @@ const redis = new Redis({
   host: process.env.REDIS_HOST || 'redis',
   port: 6379,
   lazyConnect: true,
-  retryStrategy: () => null, // Não reconectar automaticamente para falhar rápido
+  retryStrategy: (times) => {return Math.min(times * 50, 2000);},
 });
 
 let redisReady = false;

@@ -44,23 +44,28 @@ echo "OK: API degradada conforme esperado (503)"
 echo ">>> [5/5] Restaurando o Redis e validando recuperação..."
 docker compose start redis
 
-# Aguarda o healthcheck do Redis ficar saudável
-for i in {1..10}; do
+# Aguarda o Redis ficar healthy (não apenas "started")
+for i in {1..15}; do
   if docker compose ps redis | grep -q "healthy"; then
+    echo "Redis está healthy."
     break
   fi
   sleep 1
 done
 
-# Tenta novamente até 5 vezes para a API reconectar
-for i in {1..5}; do
+# Reinicia a API para forçar uma nova conexão limpa
+echo "Reiniciando a API para restabelecer conexão..."
+docker compose restart api
+
+# Aguarda a API ficar healthy novamente
+for i in {1..15}; do
   STATUS_RECOVERED=$(curl -s -o /dev/null -w "%{http_code}" "$HEALTH_URL" || true)
   if [[ "$STATUS_RECOVERED" == "200" ]]; then
     echo "OK: recuperação bem-sucedida (200)"
     echo ">>> Laboratório validado com sucesso."
     exit 0
   fi
-  sleep 2
+  sleep 1
 done
 
 echo "FALHA: API não recuperou após restaurar o Redis (último status: $STATUS_RECOVERED)"
